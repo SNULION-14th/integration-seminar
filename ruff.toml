@@ -1,0 +1,5 @@
+line-length = 88
+
+[lint]
+# E/F: flake8 기본 규칙, I: isort 대체
+select = ["E", "F", "I"]

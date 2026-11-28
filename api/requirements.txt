@@ -13,8 +13,6 @@ anyio==4.10.0
     #   httpx
     #   integration-seminar
     #   starlette
-black==25.1.0
-    # via integration-seminar
 certifi==2025.8.3
     # via
     #   elastic-transport
@@ -31,7 +29,6 @@ cfgv==3.4.0
     #   pre-commit
 click==8.2.1
     # via
-    #   black
     #   integration-seminar
     #   uvicorn
 colorama==0.4.6
@@ -87,11 +84,8 @@ iniconfig==2.1.0
     # via
     #   integration-seminar
     #   pytest
-isort==6.0.1
-    # via integration-seminar
 mypy-extensions==1.1.0
     # via
-    #   black
     #   integration-seminar
 nodeenv==1.9.1
     # via
@@ -101,17 +95,14 @@ orjson==3.11.3
     # via integration-seminar
 packaging==25.0
     # via
-    #   black
     #   gunicorn
     #   integration-seminar
     #   pytest
 pathspec==0.12.1
     # via
-    #   black
     #   integration-seminar
 platformdirs==4.4.0
     # via
-    #   black
     #   integration-seminar
     #   virtualenv
 pluggy==1.6.0
@@ -158,6 +149,8 @@ pyyaml==6.0.2
     #   integration-seminar
     #   pre-commit
 redis==6.4.0
+    # via integration-seminar
+ruff==0.17.6
     # via integration-seminar
 six==1.17.0
     # via
