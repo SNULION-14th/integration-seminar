@@ -2,6 +2,7 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dashboard</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
@@ -14,19 +15,23 @@
     </p>
 
     <div id="add-item" class="control-group">
-      <input id="title" placeholder="제목" />
-      <input id="desc" placeholder="설명" />
-      <input type="file" id="image" />
-      <button onclick="addItem()">아이템 추가</button>
+      <input id="title" placeholder="제목" aria-label="제목" />
+      <input id="desc" placeholder="설명" aria-label="설명" />
+      <input type="file" id="image" accept="image/*" aria-label="이미지" />
+      <button id="add-item-button" type="button">아이템 추가</button>
     </div>
 
     <h3 class="search-title">검색</h3>
     <div class="control-group">
-      <input id="query" placeholder="검색어" />
-      <button onclick="searchItems()">검색</button>
+      <input id="query" placeholder="검색어" aria-label="검색어" />
+      <button id="search-button" type="button">검색</button>
     </div>
 
     <h3 class="result-title">결과</h3>
+    <div class="control-group">
+      <button id="all-items-button" type="button">전체 게시글 보기</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
     <div id="result">
       <p style="color: #888; margin: 0">검색 결과가 여기에 표시됩니다.</p>
     </div>

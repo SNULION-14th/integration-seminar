@@ -26,6 +26,7 @@ var/
 # Virtual environments
 venv/
 .venv/
+.venv-py312/
 env/
 ENV/
 
@@ -53,7 +54,7 @@ Thumbs.db
 *.map
 
 # Pytest cache
-+.pytest_cache/
+.pytest_cache/
 
 # SQLite test database
 test.db 
