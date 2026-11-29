@@ -50,6 +50,19 @@ function searchItems() {
     });
 }
 
+function loadAllItems() {
+  fetch(`${baseurl}/items`)
+    .then((response) => response.json())
+    .then((data) => {
+      renderResults(Array.isArray(data) ? data : []);
+    })
+    .catch((err) => {
+      document.getElementById(
+        "result"
+      ).innerHTML = `<p style='color:red;'>Error: ${err}</p>`;
+    });
+}
+
 function formatDateTime(isoStr) {
   const isoWithZ = isoStr.endsWith("Z") ? isoStr : isoStr + "Z";
   const _datetime = new Date(isoWithZ);

@@ -18,3 +18,13 @@ def test_create_and_search_item():
     search = client.get("/search", params={"query": "pytest"})
     assert search.status_code == 200
     assert any(item["id"] == created["id"] for item in search.json()["results"])
+
+
+def test_list_items_latest_first():
+    first = client.post("/items", data={"title": "first"}).json()
+    second = client.post("/items", data={"title": "second"}).json()
+
+    resp = client.get("/items")
+    assert resp.status_code == 200
+    ids = [item["id"] for item in resp.json()]
+    assert ids.index(second["id"]) < ids.index(first["id"])
