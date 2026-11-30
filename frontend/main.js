@@ -1,11 +1,16 @@
-// main.js
+const baseurl = `${window.location.protocol}//${window.location.hostname}:8000`;
 
-function addItem() {
-  const title = document.getElementById("title").value;
+async function addItem() {
+  const title = document.getElementById("title").value.trim();
   const description = document.getElementById("desc").value;
+  const result = document.getElementById("result");
+
+  if (!title) {
+    showError("제목을 입력해 주세요.");
+    return;
+  }
 
   const formData = new FormData();
-
   formData.append("title", title);
   formData.append("description", description);
 
@@ -14,55 +19,113 @@ function addItem() {
     formData.append("image", fileInput.files[0]);
   }
 
-  // TODO: 실제 서버에 POST 요청을 보내야 함
-  const now = new Date();
-  formData.append("created_at", now.toISOString());
-
-  const newItem = Object.fromEntries(formData.entries());
-  renderResults([newItem]);
+  try {
+    const response = await fetch(`${baseurl}/items`, {
+      method: "POST",
+      body: formData,
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || "아이템을 저장하지 못했습니다.");
+    }
+    renderResults([data]);
+    document.getElementById("title").value = "";
+    document.getElementById("desc").value = "";
+    fileInput.value = "";
+  } catch (error) {
+    showError(error.message);
+  }
 }
 
-function searchItems() {
-  // TODO: 실제 서버에 GET 요청을 보내야 함
-  const query = document.getElementById("query").value;
-  alert(`아직 검색 기능이 구현되지 않았습니다.\nquery=${query}`);
+async function searchItems() {
+  const query = document.getElementById("query").value.trim();
+  if (!query) {
+    renderResults([]);
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${baseurl}/search?query=${encodeURIComponent(query)}`,
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || "검색을 완료하지 못했습니다.");
+    }
+    renderResults(Array.isArray(data.results) ? data.results : []);
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+async function listItems() {
+  try {
+    const response = await fetch(`${baseurl}/items`);
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || "게시글을 불러오지 못했습니다.");
+    }
+    renderResults(Array.isArray(data) ? data : []);
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+function showError(message) {
+  const container = document.getElementById("result");
+  container.replaceChildren();
+  const error = document.createElement("p");
+  error.className = "error";
+  error.textContent = `오류: ${message}`;
+  container.append(error);
 }
 
 function formatDateTime(isoStr) {
-  const isoWithZ = isoStr.endsWith("Z") ? isoStr : isoStr + "Z";
-  const _datetime = new Date(isoWithZ);
-
-  const year = _datetime.getFullYear();
-  const month = String(_datetime.getMonth() + 1).padStart(2, "0");
-  const date = String(_datetime.getDate()).padStart(2, "0");
-  const hour = String(_datetime.getHours()).padStart(2, "0");
-  const minute = String(_datetime.getMinutes()).padStart(2, "0");
-  const second = String(_datetime.getSeconds()).padStart(2, "0");
-
-  return `${year}-${month}-${date} ${hour}:${minute}:${second}`;
+  const value = isoStr.endsWith("Z") ? isoStr : `${isoStr}Z`;
+  return new Date(value).toLocaleString("ko-KR");
 }
 
 function renderResults(items) {
   const container = document.getElementById("result");
+  container.replaceChildren();
+
   if (!items || items.length === 0) {
-    container.innerHTML = "<p>결과가 없습니다.</p>";
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "검색 결과가 없습니다.";
+    container.append(empty);
     return;
   }
-  container.innerHTML = items
-    .map((item) => {
-      const imgTag = item.image_path
-        ? `<img src="${item.image_path}" style="max-width:100px;" />`
-        : "";
-      return `
-        <div class="card">
-          <h4>${item.title}</h4>
-          <p>${item.description || ""}</p>
-          ${imgTag}<br/>
-          <small style="color:#666;">${
-            item.created_at ? formatDateTime(item.created_at) : ""
-          }</small>
-        </div>
-      `;
-    })
-    .join("");
+
+  for (const item of items) {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const heading = document.createElement("h4");
+    heading.textContent = item.title;
+    card.append(heading);
+
+    if (item.description) {
+      const description = document.createElement("p");
+      description.textContent = item.description;
+      card.append(description);
+    }
+
+    if (item.image_path) {
+      const image = document.createElement("img");
+      image.src = item.image_path.startsWith("/")
+        ? `${baseurl}${item.image_path}`
+        : `${baseurl}/${item.image_path}`;
+      image.alt = item.title;
+      card.append(image);
+    }
+
+    if (item.created_at) {
+      const timestamp = document.createElement("small");
+      timestamp.textContent = formatDateTime(item.created_at);
+      card.append(timestamp);
+    }
+
+    container.append(card);
+  }
 }
