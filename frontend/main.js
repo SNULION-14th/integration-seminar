@@ -48,6 +48,13 @@ function searchItems() {
     });
 }
 
+function listItems() {
+  fetch(`${baseurl}/items`)
+    .then((response) => response.json())
+    .then((items) => renderResults(items))
+    .catch((err) => showError(err));
+}
+
 function formatDateTime(isoStr) {
   const isoWithZ = isoStr.endsWith("Z") ? isoStr : isoStr + "Z";
   const _datetime = new Date(isoWithZ);
