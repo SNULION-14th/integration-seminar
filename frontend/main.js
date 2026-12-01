@@ -1,4 +1,6 @@
-// main.js
+// XSS 재현 문자열
+// <img src=x onerror="alert('echo hi~')">
+// <img src=x onerror="window.addEventListener('keydown',e=>console.log(e.key))">
 
 const baseurl = "http://localhost:8000";
 
@@ -26,8 +28,7 @@ function addItem() {
       renderResults([data]);
     })
     .catch((err) => {
-      document.getElementById("result").innerHTML =
-        `<p style='color:red;'>Error: ${err}</p>`;
+      showError(err);
     });
 }
 
@@ -43,8 +44,7 @@ function searchItems() {
       }
     })
     .catch((err) => {
-      document.getElementById("result").innerHTML =
-        `<p style='color:red;'>Error: ${err}</p>`;
+      showError(err);
     });
 }
 
@@ -64,25 +64,48 @@ function formatDateTime(isoStr) {
 
 function renderResults(items) {
   const container = document.getElementById("result");
+  container.replaceChildren();
   if (!items || items.length === 0) {
-    container.innerHTML = "<p>결과가 없습니다.</p>";
+    const message = document.createElement("p");
+    message.textContent = "결과가 없습니다.";
+    container.append(message);
     return;
   }
-  container.innerHTML = items
-    .map((item) => {
-      const imgTag = item.image_path
-        ? `<img src="${baseurl}/${item.image_path}" style="max-width:100px;" />`
-        : "";
-      return `
-        <div class="card">
-          <h4>${item.title}</h4>
-          <p>${item.description || ""}</p>
-          ${imgTag}<br/>
-          <small style="color:#666;">${
-            item.created_at ? formatDateTime(item.created_at) : ""
-          }</small>
-        </div>
-      `;
-    })
-    .join("");
+  for (const item of items) {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h4");
+    title.textContent = item.title ?? "";
+    const description = document.createElement("p");
+    description.textContent = item.description ?? "";
+    card.append(title, description);
+
+    // 서버가 생성하는 업로드 파일명만 허용해 임의 URL을 로드하지 않는다.
+    if (
+      typeof item.image_path === "string" &&
+      /^uploads\/[a-f0-9]{32}\.(?:png|jpe?g|gif|webp|bmp|avif)$/i.test(
+        item.image_path,
+      )
+    ) {
+      const image = document.createElement("img");
+      image.src = `${baseurl}/${item.image_path}`;
+      image.alt = "아이템 이미지";
+      image.style.maxWidth = "100px";
+      card.append(image);
+    }
+
+    const date = document.createElement("small");
+    date.style.color = "#666";
+    date.textContent = item.created_at ? formatDateTime(item.created_at) : "";
+    card.append(date);
+    container.append(card);
+  }
+}
+
+function showError(error) {
+  const message = document.createElement("p");
+  message.style.color = "red";
+  message.textContent = `Error: ${error}`;
+  document.getElementById("result").replaceChildren(message);
 }
