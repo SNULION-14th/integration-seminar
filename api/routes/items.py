@@ -8,9 +8,26 @@ from dependencies import parse_dashboard_form
 from fastapi import APIRouter, Depends, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from models import DashboardItem
-from schemas import DashboardItemCreate, DashboardItemResponse
+from schemas import DashboardItemCreate, DashboardItemList, DashboardItemResponse
+from sqlalchemy import select
 
 router = APIRouter()
+
+
+@router.get("/", response_model=DashboardItemList, status_code=200)
+async def list_items():
+    """MySQL에 저장된 전체 게시글을 최신순으로 반환한다."""
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(
+            select(DashboardItem).order_by(
+                DashboardItem.created_at.desc(), DashboardItem.id.desc()
+            )
+        )
+        items = result.scalars().all()
+
+    return DashboardItemList(
+        results=[DashboardItemResponse.model_validate(item) for item in items]
+    )
 
 
 @router.post("/", response_model=DashboardItemResponse, status_code=201)
