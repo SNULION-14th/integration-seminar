@@ -1,14 +1,5 @@
-// [과제 1] XSS 공격 문자열 (게시글 제목/설명으로 등록하거나, 등록된 글이 검색 결과에 뜨면 실행됨)
-// 1) "echo hi~" alert 띄우기:
-//    <img src=x onerror="alert(`echo hi~`)">
-// 2) 사용자의 키보드 입력을 Console Log에 노출하기:
-//    <img src=x onerror="document.addEventListener(`keydown`,e=>console.log(e.key))">
-//
-// 원인: renderResults()가 서버에서 받은 title/description을 innerHTML 템플릿 문자열에
-//       그대로 끼워 넣어서, 문자열 속 HTML 태그와 이벤트 핸들러(onerror)가 그대로 실행됨.
-//       (<script> 태그는 innerHTML로 넣으면 실행되지 않지만, onerror 같은 속성은 실행된다)
-// 대응: 사용자 데이터는 innerHTML 대신 textContent로만 넣고, DOM은 createElement로 직접 구성.
-//       이미지 경로는 서버가 만든 "uploads/<파일명>" 형식만 허용.
+// <img src=x onerror="alert(`echo hi~`)">
+// <img src=x onerror="document.addEventListener(`keydown`,e=>console.log(e.key))">
 
 const baseurl = "http://localhost:8000";
 
@@ -47,7 +38,6 @@ function searchItems() {
     .catch(renderError);
 }
 
-// [과제 2] MySQL에 저장된 전체 게시글을 최신순으로 조회
 function loadAllItems() {
   fetch(`${baseurl}/items/`)
     .then(parseJsonOrThrow)
@@ -86,7 +76,6 @@ function formatDateTime(isoStr) {
   return `${year}-${month}-${date} ${hour}:${minute}:${second}`;
 }
 
-// 서버가 저장하는 형식(uploads/<hex>.<ext>)만 허용해서 javascript: 등 이상한 경로를 차단
 const SAFE_IMAGE_PATH = /^uploads\/[A-Za-z0-9_-]+(\.[A-Za-z0-9]+)?$/;
 
 function createCard(item) {
