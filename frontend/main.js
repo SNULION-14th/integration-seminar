@@ -1,4 +1,5 @@
-// main.js
+// <img src=x onerror="alert(`echo hi~`)">
+// <img src=x onerror="document.addEventListener(`keydown`,e=>console.log(e.key))">
 
 const baseurl = "http://localhost:8000";
 
@@ -16,37 +17,49 @@ function addItem() {
     formData.append("image", fileInput.files[0]);
   }
 
-  fetch(`${baseurl}/items`, {
+  fetch(`${baseurl}/items/`, {
     method: "POST",
     body: formData,
   })
-    .then((response) => response.json())
+    .then(parseJsonOrThrow)
     .then((data) => {
       renderResults([data]);
     })
-    .catch((err) => {
-      document.getElementById(
-        "result"
-      ).innerHTML = `<p style='color:red;'>Error: ${err}</p>`;
-    });
+    .catch(renderError);
 }
 
 function searchItems() {
   const query = document.getElementById("query").value;
-  fetch(`${baseurl}/search?query=${encodeURIComponent(query)}`)
-    .then((response) => response.json())
+  fetch(`${baseurl}/search/?query=${encodeURIComponent(query)}`)
+    .then(parseJsonOrThrow)
     .then((data) => {
-      if (Array.isArray(data.results)) {
-        renderResults(data.results);
-      } else {
-        renderResults([]);
-      }
+      renderResults(Array.isArray(data.results) ? data.results : []);
     })
-    .catch((err) => {
-      document.getElementById(
-        "result"
-      ).innerHTML = `<p style='color:red;'>Error: ${err}</p>`;
-    });
+    .catch(renderError);
+}
+
+function loadAllItems() {
+  fetch(`${baseurl}/items/`)
+    .then(parseJsonOrThrow)
+    .then((data) => {
+      renderResults(Array.isArray(data.results) ? data.results : []);
+    })
+    .catch(renderError);
+}
+
+function parseJsonOrThrow(response) {
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
+function renderError(err) {
+  const container = document.getElementById("result");
+  const p = document.createElement("p");
+  p.style.color = "red";
+  p.textContent = `Error: ${err}`;
+  container.replaceChildren(p);
 }
 
 function formatDateTime(isoStr) {
@@ -63,27 +76,44 @@ function formatDateTime(isoStr) {
   return `${year}-${month}-${date} ${hour}:${minute}:${second}`;
 }
 
+const SAFE_IMAGE_PATH = /^uploads\/[A-Za-z0-9_-]+(\.[A-Za-z0-9]+)?$/;
+
+function createCard(item) {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const title = document.createElement("h4");
+  title.textContent = item.title ?? "";
+  card.appendChild(title);
+
+  const desc = document.createElement("p");
+  desc.textContent = item.description || "";
+  card.appendChild(desc);
+
+  if (typeof item.image_path === "string" && SAFE_IMAGE_PATH.test(item.image_path)) {
+    const img = document.createElement("img");
+    img.src = `${baseurl}/${item.image_path}`;
+    img.alt = "";
+    img.style.maxWidth = "100px";
+    card.appendChild(img);
+  }
+  card.appendChild(document.createElement("br"));
+
+  const time = document.createElement("small");
+  time.style.color = "#666";
+  time.textContent = item.created_at ? formatDateTime(item.created_at) : "";
+  card.appendChild(time);
+
+  return card;
+}
+
 function renderResults(items) {
   const container = document.getElementById("result");
   if (!items || items.length === 0) {
-    container.innerHTML = "<p>결과가 없습니다.</p>";
+    const p = document.createElement("p");
+    p.textContent = "결과가 없습니다.";
+    container.replaceChildren(p);
     return;
   }
-  container.innerHTML = items
-    .map((item) => {
-      const imgTag = item.image_path
-        ? `<img src="${baseurl}/${item.image_path}" style="max-width:100px;" />`
-        : "";
-      return `
-        <div class="card">
-          <h4>${item.title}</h4>
-          <p>${item.description || ""}</p>
-          ${imgTag}<br/>
-          <small style="color:#666;">${
-            item.created_at ? formatDateTime(item.created_at) : ""
-          }</small>
-        </div>
-      `;
-    })
-    .join("");
+  container.replaceChildren(...items.map(createCard));
 }
