@@ -19,3 +19,7 @@ class DashboardItemResponse(DashboardItemCreate):
 
 class SearchResults(BaseModel):
     results: List[DashboardItemResponse]
+
+
+class ItemList(BaseModel):
+    results: List[DashboardItemResponse]

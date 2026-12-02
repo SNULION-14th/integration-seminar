@@ -53,3 +53,15 @@ def test_search(client):
 
     res = client.get("/search/", params={"query": "없는검색어"})
     assert res.json()["results"] == []
+
+
+def test_list_items_latest_first(client):
+    assert client.get("/items/").json()["results"] == []
+
+    for title in ["first", "second", "third"]:
+        client.post("/items/", data={"title": title, "description": "d"})
+
+    res = client.get("/items/")
+    assert res.status_code == 200
+    titles = [item["title"] for item in res.json()["results"]]
+    assert titles == ["third", "second", "first"]

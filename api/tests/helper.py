@@ -62,7 +62,7 @@ def build_app():
     search_service.SearchService = DummySearch
 
     # 위 교체가 끝난 뒤에 import 해야 교체된 객체를 사용함
-    for name in ["main", "lifespan", "routes.items", "routes.search"]:
+    for name in ["main", "lifespan", "routes", "routes.items", "routes.search"]:
         sys.modules.pop(name, None)
     from main import app
 
