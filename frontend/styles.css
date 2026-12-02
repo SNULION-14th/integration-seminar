@@ -107,5 +107,21 @@ input[type="file"] {
 
 .card small {
   display: block;
+  color: #666;
   margin-bottom: 8px;
+}
+
+.error {
+  color: red;
+}
+
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 44px;
+}
+
+.result-header .result-title {
+  margin: 0;
 }
