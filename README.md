@@ -1,5 +1,46 @@
 # Dashboard with Docker
 
+## 9주차 필수 과제 구현
+
+과제 원문: https://thundering-jaguar-48f.notion.site/9-3aaefa0c0d948039af75ea181d979140
+
+기본 브랜치에 백엔드 실습 파일이 없어 `origin/soonhyung`의 세미나 완료 코드
+(`27fc5c0`)를 실행 기반으로 가져왔다. 과제 기능은 그 위에 추가했다.
+
+- `frontend/main.js` 맨 위에 alert 및 키 입력 console.log 실습 문자열 2개를 주석으로 기록했다.
+- 제목, 설명, 오류 메시지를 `textContent`와 DOM 생성 API로 출력해 HTML 삽입을 차단했다.
+- 이미지는 uploads 아래의 허용된 래스터 이미지 파일명만 렌더링한다.
+- **전체보기** 버튼은 `GET /items/`를 호출한다. API는 MySQL을 직접 조회하며
+  `created_at DESC, id DESC`로 정렬한다. Elasticsearch와 Redis를 조회하지 않는다.
+- 같은 시각에 생성된 게시글, 빈 목록, 검색 서비스 없이 DB 조회, XSS·오류 출력의
+  회귀 테스트를 추가했다.
+
+### 실행
+
+```bash
+cp .env.example .env  # 새 환경에서만 실행하고 로컬 비밀번호를 설정한다.
+docker compose -p week9-homework up -d --build
+```
+
+화면: http://localhost:3000 / API 문서: http://localhost:8000/docs
+
+이 작업 환경에는 무작위 로컬 비밀번호를 가진 `.env`를 이미 생성했다.
+`.env`는 Git에 포함되지 않는다. 포트는 로컬 컴퓨터에서만 접근하도록 구성했다.
+
+### 검증
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+(cd api && DB_USER=test_user DB_PASSWORD=test_password DB_NAME=test_db REDIS_PASSWORD=test_password ../.venv/bin/python -m pytest -q tests/)
+(cd frontend && npm ci && npm test)
+```
+
+필수 과제 범위만 구현했다. Elasticsearch 비밀번호 설정 및 영어 어간 분석의
+추가 탐구는 선택 과제다. 제출하려면 본인의 실습 브랜치에서 `{이름}-hw` 브랜치로
+변경사항을 옮기고, 해당 실습 브랜치를 대상으로 PR을 생성해 담당 운영진을 지정한다.
+제출 브랜치는 `yeriel-hw`다.
+
 ## 홈 화면
 
 <p align="left">
@@ -187,8 +228,7 @@ curl "http://localhost:8000/search?q=Hello"
 
 - `mysql_data` 볼륨: MySQL 데이터
 - `es_data` 볼륨: Elasticsearch 데이터
-- `uploads` : 호스트 디렉터리에 이미지 파일을 저장
-  - `./uploads` 또는 `/data/dashboard-uploads`로 마운트
+- `uploads_data` 볼륨: 업로드 이미지 파일을 `/app/uploads`에 보존
 
 ## Redis 캐싱
 

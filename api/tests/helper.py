@@ -22,11 +22,7 @@ def prepare_test_app():
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
-    loop = asyncio.get_event_loop()
-    if loop.is_running():
-        loop.run_until_complete(_create_schema())
-    else:
-        asyncio.run(_create_schema())
+    asyncio.run(_create_schema())
 
     # --- DummySearch 서비스 ---
     class DummySearch:
@@ -49,7 +45,9 @@ def prepare_test_app():
             pass
 
     import main
+    from routes import items
 
+    items.AsyncSessionLocal = TestingSession
     app = main.app
     app.state.search = DummySearch()
 

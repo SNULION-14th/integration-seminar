@@ -2,9 +2,8 @@ name: Python tests
 
 on:
   push:
-    branches: ["*"]
+    branches: ["**"]
   pull_request:
-    branches: [main]
 
 jobs:
   tests:
@@ -20,7 +19,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: "3.10"
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
@@ -32,3 +31,12 @@ jobs:
         run: |
           cd api
           python -m pytest -vv tests/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Frontend security tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
