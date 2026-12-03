@@ -31,3 +31,12 @@ jobs:
         run: |
           cd api
           python -m pytest -vv tests/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Frontend security tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
