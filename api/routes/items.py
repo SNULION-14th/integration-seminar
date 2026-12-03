@@ -9,8 +9,20 @@ from fastapi import APIRouter, Depends, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from models import DashboardItem
 from schemas import DashboardItemCreate, DashboardItemResponse
+from sqlalchemy import select
 
 router = APIRouter()
+
+
+@router.get("/", response_model=list[DashboardItemResponse])
+async def list_items():
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(
+            select(DashboardItem).order_by(
+                DashboardItem.created_at.desc(), DashboardItem.id.desc()
+            )
+        )
+        return result.scalars().all()
 
 
 @router.post("/", response_model=DashboardItemResponse, status_code=201)
