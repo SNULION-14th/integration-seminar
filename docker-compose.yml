@@ -4,9 +4,8 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    container_name: dashboard_api_service
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -25,24 +24,22 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     volumes:
-      - ./api/uploads:/app/uploads
+      - uploads_data:/app/uploads
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: frontend_service
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     depends_on:
       - api
 
   # 'db'라는 이름의 서비스를 정의합니다.
   db:
     image: mysql:8.0
-    container_name: dashboard_mysql_service
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     # .env 파일에 정의된 변수들을 컨테이너의 환경변수로 주입합니다.
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -69,12 +66,11 @@ services:
 
   es:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.9.0
-    container_name: elastic_service
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     volumes:
       - es_data:/usr/share/elasticsearch/data
     healthcheck:
@@ -96,16 +92,17 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: redis_service
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     command: >
       redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru --requirepass ${REDIS_PASSWORD}
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
 # 위에서 사용한 볼륨들을 정의합니다.
 volumes:
+  uploads_data:
+    driver: local
   mysql_data:
     driver: local
   es_data:

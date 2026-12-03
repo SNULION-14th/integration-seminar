@@ -1,5 +1,25 @@
 # Dashboard with Docker
 
+## yeriel 세미나 실습
+
+노션 실습 원문: https://thundering-jaguar-48f.notion.site/9-3aaefa0c0d948039af75ea181d979140
+
+`yeriel`은 세미나 실습 브랜치이며, `yeriel-hw`에서 필수 과제를 수행한다.
+FastAPI·MySQL·Elasticsearch(Nori)·Redis·Nginx 및 pytest·GitHub Actions로 구성했다.
+기본 브랜치에 빠진 실습 코드는 같은 저장소의 세미나 완료 코드
+`soonhyung` (`27fc5c0`)를 기반으로 한다.
+
+새 환경에서는 `.env.example`을 `.env`로 복사하고 로컬 비밀번호를 설정한 후 실행한다.
+
+```bash
+docker compose -p week9-homework up -d --build
+```
+
+화면: http://localhost:3000 / API 문서: http://localhost:8000/docs
+
+포트는 로컬에만 바인딩하고 업로드 파일은 `uploads_data` Docker 볼륨에 보존한다.
+`.env`는 Git에 포함하지 않는다.
+
 ## 홈 화면
 
 <p align="left">
@@ -187,8 +207,7 @@ curl "http://localhost:8000/search?q=Hello"
 
 - `mysql_data` 볼륨: MySQL 데이터
 - `es_data` 볼륨: Elasticsearch 데이터
-- `uploads` : 호스트 디렉터리에 이미지 파일을 저장
-  - `./uploads` 또는 `/data/dashboard-uploads`로 마운트
+- `uploads_data` 볼륨: 업로드 이미지 파일을 `/app/uploads`에 보존
 
 ## Redis 캐싱
 
